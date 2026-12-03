@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking - Manajemen Parkir</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-square-parking brand-icon"></i>
+            <span>SMART PARKING</span>
+        </div>
+        <nav class="menu-list">
+            <a href="/admin/dashboard" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="/admin/manajemen" class="menu-item active"><i class="fa-solid fa-sliders"></i> Manajemen Parkir</a>
+            <a href="/admin/riwayat" class="menu-item"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Parkir</a>
+            <a href="/admin/login" class="menu-item logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-top">
+            <div>
+                <h2>Manajemen Parkir</h2>
+                <p class="subtitle">Kontrol dan Perbarui Status Slot Parkir</p>
+            </div>
+        </header>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Daftar Slot Parkir</h3>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Slot</th>
+                            <th>Status</th>
+                            <th>Plat Nomor</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableManajemen">
+                        <tr>
+                            <td colspan="4" class="text-center">Memuat data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        async function fetchManajemenData() {
+            try {
+                const response = await fetch('/api/parking-data');
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    const tableBody = document.getElementById('tableManajemen');
+                    tableBody.innerHTML = '';
+
+                    Object.keys(result.slots).forEach(slotId => {
+                        const slot = result.slots[slotId];
+                        const isOccupied = slot.status === 'terisi';
+
+                        tableBody.innerHTML += `
+                            <tr>
+                                <td><span class="badge-slot">${slotId}</span></td>
+                                <td><span class="${isOccupied ? 'text-danger' : 'text-success'}">${slot.status.toUpperCase()}</span></td>
+                                <td>${slot.plat_nomor || '-'}</td>
+                                <td>
+                                    <button onclick="toggleSlot('${slotId}', '${isOccupied ? 'kosong' : 'terisi'}')" style="padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; background: ${isOccupied ? '#ef4444' : '#10b981'}; color: white;">
+                                        Set ${isOccupied ? 'Kosong' : 'Terisi'}
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function toggleSlot(slotId, newStatus) {
+            let plat = '';
+            if (newStatus === 'terisi') {
+                plat = prompt('Masukkan Plat Nomor Kendaraan:') || 'BE ---- XX';
+            }
+            
+            await fetch('/api/update-slot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ slot_id: slotId, status: newStatus, plat_nomor: plat })
+            });
+
+            fetchManajemenData();
+        }
+
+        fetchManajemenData();
+    </script>
+</body>
+</html>

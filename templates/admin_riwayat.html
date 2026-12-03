@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking - Riwayat Parkir</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-square-parking brand-icon"></i>
+            <span>SMART PARKING</span>
+        </div>
+        <nav class="menu-list">
+            <a href="/admin/dashboard" class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="/admin/manajemen" class="menu-item"><i class="fa-solid fa-sliders"></i> Manajemen Parkir</a>
+            <a href="/admin/riwayat" class="menu-item active"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Parkir</a>
+            <a href="/admin/login" class="menu-item logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-top">
+            <div>
+                <h2>Riwayat Parkir</h2>
+                <p class="subtitle">Catatan Transaksi dan Aktivitas Parkir</p>
+            </div>
+        </header>
+
+        <section class="panel">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Transaksi</th>
+                            <th>Slot</th>
+                            <th>Plat Nomor</th>
+                            <th>Waktu Masuk</th>
+                            <th>Waktu Keluar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#TRX001</td>
+                            <td>A2</td>
+                            <td>BE 1234 AB</td>
+                            <td>08:15:00</td>
+                            <td>10:20:15</td>
+                        </tr>
+                        <tr>
+                            <td>#TRX002</td>
+                            <td>A4</td>
+                            <td>BE 5678 CD</td>
+                            <td>09:30:12</td>
+                            <td>11:45:00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

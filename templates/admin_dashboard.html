@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking - Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class="fa-solid fa-square-parking brand-icon"></i>
+            <span>SMART PARKING</span>
+        </div>
+        <nav class="menu-list">
+            <a href="/admin/dashboard" class="menu-item active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="/admin/manajemen" class="menu-item"><i class="fa-solid fa-sliders"></i> Manajemen Parkir</a>
+            <a href="/admin/riwayat" class="menu-item"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Parkir</a>
+            <a href="/admin/login" class="menu-item logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="header-top">
+            <div>
+                <h2>Dashboard Monitoring</h2>
+                <p class="subtitle">Sistem Pemantauan Slot Parkir Real-time</p>
+            </div>
+            <div class="clock-box" id="liveClock">
+                <i class="fa-regular fa-clock"></i> <span id="clockText">--:--:--</span>
+            </div>
+        </header>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue"><i class="fa-solid fa-border-all"></i></div>
+                <div class="stat-info">
+                    <h4>Total Slot</h4>
+                    <p id="statTotal">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-red"><i class="fa-solid fa-car"></i></div>
+                <div class="stat-info">
+                    <h4>Terisi</h4>
+                    <p id="statTerisi" class="text-danger">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-green"><i class="fa-solid fa-square-check"></i></div>
+                <div class="stat-info">
+                    <h4>Kosong</h4>
+                    <p id="statKosong" class="text-success">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon icon-purple"><i class="fa-solid fa-chart-pie"></i></div>
+                <div class="stat-info">
+                    <h4>Tingkat Hunian</h4>
+                    <p id="statHunian">-</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Visualisasi Slot Parkir</h3>
+                    <span class="live-indicator"><span class="pulse-dot"></span> Live Firebase</span>
+                </div>
+                <div class="parking-map-mini" id="parkingMap"></div>
+                <div class="legend-box">
+                    <span><span class="dot status-available"></span> Kosong</span>
+                    <span><span class="dot status-occupied"></span> Terisi</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Kendaraan Aktif</h3>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Slot</th>
+                                <th>Plat Nomor</th>
+                                <th>Waktu Masuk</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableKendaraan">
+                            <tr>
+                                <td colspan="3" class="text-center">Memuat data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clockText').innerText = now.toLocaleTimeString('id-ID', { hour12: false });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        async function fetchDashboardData() {
+            try {
+                const response = await fetch('/api/parking-data');
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    document.getElementById('statTotal').innerText = result.stats.total;
+                    document.getElementById('statTerisi').innerText = result.stats.terisi;
+                    document.getElementById('statKosong').innerText = result.stats.kosong;
+                    document.getElementById('statHunian').innerText = result.stats.hunian;
+
+                    const mapContainer = document.getElementById('parkingMap');
+                    mapContainer.innerHTML = '';
+                    
+                    Object.keys(result.slots).forEach(slotId => {
+                        const slot = result.slots[slotId];
+                        const isOccupied = slot.status === 'terisi';
+                        
+                        const slotDiv = document.createElement('div');
+                        slotDiv.className = `mini-slot ${isOccupied ? 'terisi' : 'kosong'}`;
+                        slotDiv.innerHTML = `
+                            <i class="fa-solid ${isOccupied ? 'fa-car' : 'fa-square-parking'}"></i>
+                            <span>${slotId}</span>
+                        `;
+                        mapContainer.appendChild(slotDiv);
+                    });
+
+                    const tableBody = document.getElementById('tableKendaraan');
+                    tableBody.innerHTML = '';
+
+                    if (result.active_vehicles.length > 0) {
+                        result.active_vehicles.forEach(v => {
+                            tableBody.innerHTML += `
+                                <tr>
+                                    <td><span class="badge-slot">${v.slot_id}</span></td>
+                                    <td><b>${v.plat_nomor}</b></td>
+                                    <td>${v.waktu_masuk}</td>
+                                </tr>
+                            `;
+                        });
+                    } else {
+                        tableBody.innerHTML = '<tr><td colspan="3" class="empty-table">Tidak ada kendaraan aktif saat ini.</td></tr>';
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        setInterval(fetchDashboardData, 2000);
+        fetchDashboardData();
+    </script>
+</body>
+</html>

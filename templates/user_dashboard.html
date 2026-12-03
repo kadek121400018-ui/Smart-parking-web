@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking - User Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            min-height: 100vh;
+        }
+
+        /* Top Header Navbar */
+        .navbar {
+            background-color: #1e293b;
+            padding: 14px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-accent {
+            color: #ef4444;
+        }
+
+        .btn-admin-login {
+            background-color: #2563eb;
+            color: #ffffff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: background 0.2s;
+        }
+
+        .btn-admin-login:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Container Main Layout */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Stat Summary Cards Atas */
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card-mini {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            border-top: 4px solid #cbd5e1;
+        }
+
+        .stat-card-mini.total {
+            border-top-color: #3b82f6;
+        }
+
+        .stat-card-mini.kosong {
+            border-top-color: #22c55e;
+        }
+
+        .stat-card-mini.terisi {
+            border-top-color: #ef4444;
+        }
+
+        .stat-card-mini h4 {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-card-mini p {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* Section Visual Slot */
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .slots-visual-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 35px;
+        }
+
+        .slot-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px 12px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            border-bottom: 5px solid #cbd5e1;
+            transition: all 0.3s ease;
+        }
+
+        .slot-card .slot-id {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .slot-card .slot-status-text {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Status Terisi (Merah) */
+        .slot-card.terisi {
+            border-bottom-color: #ef4444;
+        }
+
+        .slot-card.terisi .slot-status-text {
+            color: #ef4444;
+        }
+
+        /* Status Kosong (Hijau) */
+        .slot-card.kosong {
+            border-bottom-color: #22c55e;
+        }
+
+        .slot-card.kosong .slot-status-text {
+            color: #22c55e;
+        }
+
+        /* Live Monitoring CCTV Box */
+        .cctv-panel {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .cctv-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 14px;
+        }
+
+        .cctv-screen {
+            width: 100%;
+            height: 380px;
+            background-color: #000000;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cctv-live-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .cctv-live-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .cctv-placeholder-text {
+            color: #475569;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .stats-summary-grid {
+                grid-template-columns: 1fr;
+            }
+            .slots-visual-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .cctv-screen {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <span class="brand-accent">///</span> SMART PARKING
+        </div>
+        <a href="/admin/login" class="btn-admin-login">ADMIN LOGIN</a>
+    </nav>
+
+    <main class="container">
+        
+        <!-- Summary Stats Atas -->
+        <section class="stats-summary-grid">
+            <div class="stat-card-mini total">
+                <h4>Total Slot</h4>
+                <p id="statTotal">-</p>
+            </div>
+            <div class="stat-card-mini kosong">
+                <h4>Kosong</h4>
+                <p id="statKosong" style="color: #22c55e;">-</p>
+            </div>
+            <div class="stat-card-mini terisi">
+                <h4>Terisi</h4>
+                <p id="statTerisi" style="color: #ef4444;">-</p>
+            </div>
+        </section>
+
+        <!-- Ketersediaan Slot Parkir Visual (Tanpa Logo Mobil) -->
+        <h3 class="section-title">Ketersediaan Slot Parkir</h3>
+        <section class="slots-visual-grid" id="slotsContainer">
+            <div style="grid-column: 1 / -1; text-align: center; color: #64748b; padding: 20px 0;">
+                Memuat data slot parkir...
+            </div>
+        </section>
+
+        <!-- Live Monitoring CCTV Section -->
+        <h3 class="section-title">Live Monitoring CCTV</h3>
+        <section class="cctv-panel">
+            <div class="cctv-header">
+                <i class="fa-solid fa-video" style="color: #64748b;"></i> KAMERA BASEMENT 1
+            </div>
+            <div class="cctv-screen">
+                <div class="cctv-live-badge">
+                    <span class="cctv-live-dot"></span> LIVE
+                </div>
+                <div class="cctv-placeholder-text">
+                    <i class="fa-solid fa-video-slash" style="font-size: 2rem; display: block; margin: 0 auto 10px; text-align: center;"></i>
+                    Sinyal Video CCTV Tersedia
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        async function fetchParkingData() {
+            try {
+                const response = await fetch('/api/parking-data');
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    // Update Angka Statistik Summary
+                    document.getElementById('statTotal').innerText = result.stats.total;
+                    document.getElementById('statKosong').innerText = result.stats.kosong;
+                    document.getElementById('statTerisi').innerText = result.stats.terisi;
+
+                    // Render Kartu Slot Tanpa Logo Mobil
+                    const container = document.getElementById('slotsContainer');
+                    container.innerHTML = '';
+
+                    Object.keys(result.slots).forEach(slotId => {
+                        const slot = result.slots[slotId];
+                        const isOccupied = slot.status === 'terisi';
+
+                        const slotCard = document.createElement('div');
+                        slotCard.className = `slot-card ${isOccupied ? 'terisi' : 'kosong'}`;
+                        slotCard.innerHTML = `
+                            <div class="slot-id">${slotId}</div>
+                            <div class="slot-status-text">${isOccupied ? 'TERISI' : 'KOSONG'}</div>
+                        `;
+                        container.appendChild(slotCard);
+                    });
+                }
+            } catch (err) {
+                console.error("Gagal mengambil data slot:", err);
+            }
+        }
+
+        // Auto refresh data dari Firebase setiap 2 detik
+        setInterval(fetchParkingData, 2000);
+        fetchParkingData();
+    </script>
+</body>
+</html>
